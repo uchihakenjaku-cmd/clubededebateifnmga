@@ -1,0 +1,354 @@
+<!DOCTYPE html>
+<html lang="pt-PT">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Clube de Debate IFNMG</title>
+    <!-- Tailwind CSS para os estilos -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Lucide Icons para os ícones -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <style>
+        body {
+            font-family: system-ui, -apple-system, sans-serif;
+        }
+    </style>
+</head>
+<body class="min-h-screen bg-slate-50 text-gray-800 p-4 md:p-8">
+
+    <!-- Cabeçalho -->
+    <header class="max-w-7xl mx-auto mb-8">
+        <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 bg-white p-6 rounded-2xl shadow-sm border border-gray-200">
+            <div>
+                <h1 class="text-3xl font-extrabold text-green-700 flex items-center gap-3">
+                    <i data-lucide="mic" class="w-8 h-8 text-red-600"></i>
+                    Clube de Debate IFNMG
+                </h1>
+                <p class="text-gray-500 mt-1 flex items-center gap-2">
+                    <i data-lucide="award" class="w-4 h-4"></i> Campus Almenara - Gestão de Membros e Sessões
+                </p>
+            </div>
+            
+            <div class="flex gap-2">
+                <button id="btn-tab-curso" onclick="switchTab('curso')" class="px-5 py-2.5 rounded-xl font-semibold transition-all flex items-center gap-2 bg-green-600 text-white shadow-md">
+                    <i data-lucide="book-open" class="w-[18px] h-[18px]"></i> Sessão Curso
+                </button>
+                <button id="btn-tab-ano" onclick="switchTab('ano')" class="px-5 py-2.5 rounded-xl font-semibold transition-all flex items-center gap-2 bg-gray-100 text-gray-600 hover:bg-gray-200">
+                    <i data-lucide="calendar" class="w-[18px] h-[18px]"></i> Sessão Ano
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Painel de Estatísticas -->
+    <section class="max-w-7xl mx-auto mb-8 grid grid-cols-2 md:grid-cols-5 gap-4">
+        <div class="bg-white p-4 rounded-xl shadow-sm border border-gray-100 flex flex-col justify-center items-center">
+            <span id="stat-total" class="text-3xl font-bold text-gray-800">0</span>
+            <span class="text-xs font-semibold text-gray-500 uppercase">Membros Totais</span>
+        </div>
+        <div class="bg-white p-4 rounded-xl shadow-sm border border-blue-100 flex flex-col justify-center items-center">
+            <span id="stat-assistindo" class="text-3xl font-bold text-blue-600">0</span>
+            <span class="text-xs font-semibold text-blue-600 uppercase">Assistindo</span>
+        </div>
+        <div class="bg-white p-4 rounded-xl shadow-sm border border-red-100 flex flex-col justify-center items-center">
+            <span id="stat-debatendo" class="text-3xl font-bold text-red-600">0</span>
+            <span class="text-xs font-semibold text-red-600 uppercase">Debatendo</span>
+        </div>
+        <div class="bg-white p-4 rounded-xl shadow-sm border border-amber-100 flex flex-col justify-center items-center">
+            <span id="stat-organizando" class="text-3xl font-bold text-amber-600">0</span>
+            <span class="text-xs font-semibold text-amber-600 uppercase">Organizando</span>
+        </div>
+        <div class="bg-white p-4 rounded-xl shadow-sm border border-gray-200 flex flex-col justify-center items-center">
+            <span id="stat-pendente" class="text-3xl font-bold text-gray-400">0</span>
+            <span class="text-xs font-semibold text-gray-400 uppercase">Não Definidos</span>
+        </div>
+    </section>
+
+    <!-- Conteúdo Principal -->
+    <main id="main-content" class="max-w-7xl mx-auto">
+        <!-- Renderizado via JavaScript -->
+    </main>
+
+    <script>
+        // Dados iniciais
+        const initialMembers = [
+            { id: 1, name: "Alicia Campus Santos", year: "3º Ano", course: "Administração", motivation: "Desenvolver pensamento crítico", topic: "Direitos Humanos e Justiça Social", level: 1, role: null },
+            { id: 2, name: "Guilherme Aranha De Almeida", year: "3º Ano", course: "Administração", motivation: "Desenvolver pensamento crítico", topic: "Direitos Humanos e Justiça Social", level: 3, role: null },
+            { id: 3, name: "Maria Vitória Patente Ribeiro", year: "1º Ano", course: "Agropecuária", motivation: "Desenvolver pensamento crítico", topic: "Direitos Humanos e Justiça Social", level: 4, role: null },
+            { id: 4, name: "Sophia Barboun Santos", year: "1º Ano", course: "Agropecuária", motivation: "Desenvolver pensamento crítico", topic: "Direitos Humanos e Justiça Social", level: 4, role: null },
+            { id: 5, name: "Manuela Fernandes Ferraz", year: "2º Ano", course: "Informática", motivation: "Desenvolver pensamento crítico", topic: "Direitos Humanos e Justiça Social", level: 3, role: null },
+            { id: 6, name: "Miguel Aranan Viana Gonçalves", year: "1º Ano", course: "Informática", motivation: "Desenvolver pensamento crítico", topic: "Política e Atualidades", level: 4, role: null },
+            { id: 7, name: "Maria Eduarda Barbosa Rocha", year: "1º Ano", course: "Agropecuária", motivation: "Desenvolver pensamento crítico", topic: "Direitos Humanos e Justiça Social", level: 2, role: null },
+            { id: 8, name: "Welisson Oliveira da Cruz", year: "1º Ano", course: "Agropecuária", motivation: "Desenvolver pensamento crítico", topic: "Tecnologia, Redes Sociais e Ética", level: 3, role: null },
+            { id: 9, name: "Keyse Santos Leite", year: "2º Ano", course: "Administração", motivation: "Perder o medo de falar", topic: "Direitos Humanos e Justiça Social", level: 1, role: null },
+            { id: 10, name: "Vitória Moreira Rocha", year: "2º Ano", course: "Informática", motivation: "Desenvolver pensamento crítico", topic: "Política e Atualidades", level: 3, role: null },
+            { id: 11, name: "Bruna Moreira Teixeira Borges", year: "1º Ano", course: "Administração", motivation: "Perder o medo de falar", topic: "Direitos Humanos e Justiça Social", level: 3, role: null },
+            { id: 12, name: "Daniel Ruas Miranda Barreto", year: "3º Ano", course: "Informática", motivation: "Desenvolver pensamento crítico", topic: "Direitos Humanos e Justiça Social", level: 4, role: null },
+            { id: 13, name: "Alves Silva", year: "1º Ano", course: "Zootecnia", motivation: "Desenvolver pensamento crítico", topic: "Tecnologia, Redes Sociais e Ética", level: 2, role: null },
+            { id: 14, name: "Maria Fernanda Gomes Figueiredo", year: "1º Ano", course: "Zootecnia", motivation: "Entender melhor atualidades", topic: "Política e Atualidades", level: 3, role: null },
+            { id: 15, name: "Leticia Ferreira de Oliveira", year: "2º Ano", course: "Administração", motivation: "Me preparar para o mercado", topic: "Direitos Humanos e Justiça Social", level: 3, role: null },
+            { id: 16, name: "Sash Viana Santos", year: "2º Ano", course: "Administração", motivation: "Desenvolver pensamento crítico", topic: "Direitos Humanos e Justiça Social", level: 4, role: null },
+            { id: 17, name: "Ana Clara Santiago dos Santos", year: "1º Ano", course: "Zootecnia", motivation: "Entender melhor atualidades", topic: "Direitos Humanos e Justiça Social", level: 3, role: null },
+            { id: 18, name: "Hilary Martins Nascimento", year: "3º Ano", course: "Informática", motivation: "Entender melhor atualidades", topic: "Direitos Humanos e Justiça Social", level: 3, role: null },
+            { id: 19, name: "Sophia Loren Moreira de Almeida", year: "3º Ano", course: "Zootecnia", motivation: "Desenvolver pensamento crítico", topic: "Política e Atualidades", level: 4, role: null },
+            { id: 20, name: "Loa Rocha Sousa", year: "2º Ano", course: "Informática", motivation: "Desenvolver pensamento crítico", topic: "Política e Atualidades", level: 3, role: null },
+            { id: 21, name: "Richard Souza Ferreira", year: "1º Ano", course: "Informática", motivation: "Perder o medo de falar", topic: "Direitos Humanos e Justiça Social", level: 3, role: null },
+            { id: 22, name: "Maria Eduarda Sousa Barbosa", year: "1º Ano", course: "Agropecuária", motivation: "Perder o medo de falar", topic: "Direitos Humanos e Justiça Social", level: 3, role: null },
+            { id: 23, name: "Ana Luiza Costa Ferreira", year: "1º Ano", course: "Agropecuária", motivation: "Perder o medo de falar", topic: "Direitos Humanos e Justiça Social", level: 3, role: null },
+            { id: 24, name: "João Pedro Araújo Leal", year: "1º Ano", course: "Agropecuária", motivation: "Desenvolver pensamento crítico", topic: "Cultura Pop, Arte e Entretenimento", level: 3, role: null },
+            { id: 25, name: "Isabella Lithms Ferreira", year: "1º Ano", course: "Informática", motivation: "Desenvolver pensamento crítico", topic: "Direitos Humanos e Justiça Social", level: 4, role: null },
+            { id: 26, name: "Gabriela Luiz Souza", year: "2º Ano", course: "Informática", motivation: "Desenvolver pensamento crítico", topic: "Direitos Humanos e Justiça Social", level: 4, role: null },
+            { id: 27, name: "Farian Campos Sales", year: "1º Ano", course: "Agropecuária", motivation: "Perder o medo de falar", topic: "Cultura Pop, Arte e Entretenimento", level: 3, role: null },
+            { id: 28, name: "Mañarita Rodrigues Carrip", year: "1º Ano", course: "Agropecuária", motivation: "Desenvolver pensamento crítico", topic: "Direitos Humanos e Justiça Social", level: 2, role: null },
+            { id: 29, name: "Pedro Olimpio Oliveira Soares", year: "1º Ano", course: "Agropecuária", motivation: "Desenvolver pensamento crítico", topic: "Cultura Pop, Arte e Entretenimento", level: 5, role: null },
+            { id: 30, name: "Roniery Junior Rodrigues Martiem", year: "1º Ano", course: "Informática", motivation: "Argumentar sobre assuntos", topic: "Direitos Humanos e Justiça Social", level: 3, role: null },
+            { id: 31, name: "Julio Eduardo Costa Fagundes", year: "1º Ano", course: "Informática", motivation: "Desenvolver pensamento crítico", topic: "Direitos Humanos e Justiça Social", level: 1, role: null },
+            { id: 32, name: "Ana Laura Andrade Matoe", year: "1º Ano", course: "Administração", motivation: "Desenvolver pensamento crítico", topic: "Direitos Humanos e Justiça Social", level: 3, role: null },
+            { id: 33, name: "Gabrielle Silva Santos", year: "1º Ano", course: "Administração", motivation: "Entender melhor atualidades", topic: "Direitos Humanos e Justiça Social", level: 1, role: null },
+            { id: 34, name: "Lavin Damamme Mendes", year: "1º Ano", course: "Administração", motivation: "Entender melhor atualidades", topic: "Direitos Humanos e Justiça Social", level: 3, role: null },
+            { id: 35, name: "Antonio Alves Batista", year: "1º Ano", course: "Administração", motivation: "Me preparar para o mercado", topic: "Direitos Humanos e Justiça Social", level: 3, role: null },
+            { id: 36, name: "Pedro Melo Ferreira de Andrad", year: "1º Ano", course: "Administração", motivation: "Perder o medo de falar", topic: "Direitos Humanos e Justiça Social", level: 3, role: null },
+            { id: 37, name: "Sofia Tames Rodrigues Ferraz", year: "1º Ano", course: "Administração", motivation: "Desenvolver pensamento crítico", topic: "Direitos Humanos e Justiça Social", level: 5, role: null },
+            { id: 38, name: "Emanuelle Luiza Rocha Santos", year: "1º Ano", course: "Administração", motivation: "Perder o medo de falar", topic: "Dilemas da Ciência", level: 3, role: null },
+            { id: 39, name: "Rodrigues Sarities", year: "1º Ano", course: "Administração", motivation: "Desenvolver pensamento crítico", topic: "Direitos Humanos e Justiça Social", level: 4, role: null },
+            { id: 40, name: "Victor Gabriel Marques Porto", year: "3º Ano", course: "Administração", motivation: "Entender melhor atualidades", topic: "Política e Atualidades", level: 3, role: null },
+            { id: 41, name: "Betis Femmes de Ollers", year: "1º Ano", course: "Informática", motivation: "Desenvolver pensamento crítico", topic: "Direitos Humanos e Justiça Social", level: 1, role: null },
+            { id: 42, name: "João Arthur Casteio Branco Fagundes", year: "1º Ano", course: "Agropecuária", motivation: "Desenvolver pensamento crítico", topic: "Cultura Pop, Arte e Entretenimento", level: 3, role: null },
+            { id: 43, name: "Emanuelly Ferraz Barbosa Freitas", year: "1º Ano", course: "Agropecuária", motivation: "Desenvolver pensamento crítico", topic: "Direitos Humanos e Justiça Social", level: 3, role: null },
+            { id: 44, name: "Felipe Antikadie Olla", year: "1º Ano", course: "Agropecuária", motivation: "Desenvolver pensamento crítico", topic: "Direitos Humanos e Justiça Social", level: 3, role: null },
+            { id: 45, name: "Guilherme Viana de Silva", year: "1º Ano", course: "Agropecuária", motivation: "Entender melhor atualidades", topic: "Política e Atualidades", level: 1, role: null },
+            { id: 46, name: "Rihanna Alves Fonseca", year: "1º Ano", course: "Administração", motivation: "Desenvolver pensamento crítico", topic: "Direitos Humanos e Justiça Social", level: 3, role: null },
+            { id: 47, name: "Joyce Morais da Silva", year: "1º Ano", course: "Administração", motivation: "Desenvolver pensamento crítico", topic: "Tecnologia, Redes Sociais e Ética", level: 3, role: null },
+            { id: 48, name: "Kéma Ribes Lopes", year: "1º Ano", course: "Administração", motivation: "Desenvolver pensamento crítico", topic: "Direitos Humanos e Justiça Social", level: 4, role: null },
+            { id: 49, name: "Paulo Vitor Soares Mini", year: "1º Ano", course: "Administração", motivation: "Me preparar para o mercado", topic: "Direitos Humanos e Justiça Social", level: 4, role: null },
+            { id: 50, name: "Maria Tupy Gonçalves", year: "1º Ano", course: "Informática", motivation: "Desenvolver pensamento crítico", topic: "Direitos Humanos e Justiça Social", level: 3, role: null },
+            { id: 51, name: "Livia Nunes Murts", year: "1º Ano", course: "Zootecnia", motivation: "Desenvolver pensamento crítico", topic: "Direitos Humanos e Justiça Social", level: 1, role: null },
+            { id: 52, name: "Ana Catarina Barbosa Cunha", year: "1º Ano", course: "Agropecuária", motivation: "Perder o medo de falar", topic: "Meio Ambiente e Sustentabilidade", level: 3, role: null },
+            { id: 53, name: "Gabriel Lie Silva Perica", year: "1º Ano", course: "Agropecuária", motivation: "Me preparar para o mercado", topic: "Direitos Humanos e Justiça Social", level: 3, role: null },
+            { id: 54, name: "Game Prates Farias", year: "1º Ano", course: "Agropecuária", motivation: "Desenvolver pensamento crítico", topic: "Política e Atualidades", level: 3, role: null },
+            { id: 55, name: "Pedro Henrique Cavier Silva", year: "1º Ano", course: "Agropecuária", motivation: "Perder o medo de falar", topic: "Cultura Pop, Arte e Entretenimento", level: 3, role: null },
+            { id: 56, name: "Sther Sophie Viana Porto", year: "1º Ano", course: "Agropecuária", motivation: "Desenvolver pensamento crítico", topic: "Direitos Humanos e Justiça Social", level: 4, role: null },
+            { id: 57, name: "Gabrielle de Almeida Rodrigues", year: "2º Ano", course: "Informática", motivation: "Desenvolver pensamento crítico", topic: "Direitos Humanos e Justiça Social", level: 3, role: null },
+            { id: 58, name: "Luiza Moreira", year: "1º Ano", course: "Zootecnia", motivation: "Perder o medo de falar", topic: "Meio Ambiente", level: 2, role: null }
+        ];
+
+        const COURSES = ["Administração", "Agropecuária", "Informática", "Zootecnia"];
+        const YEARS = ["1º Ano", "2º Ano", "3º Ano"];
+
+        let members = [...initialMembers];
+        let activeTab = 'curso';
+
+        // Atualizar abas
+        function switchTab(tab) {
+            activeTab = tab;
+            
+            const btnCurso = document.getElementById('btn-tab-curso');
+            const btnAno = document.getElementById('btn-tab-ano');
+
+            if (tab === 'curso') {
+                btnCurso.className = "px-5 py-2.5 rounded-xl font-semibold transition-all flex items-center gap-2 bg-green-600 text-white shadow-md";
+                btnAno.className = "px-5 py-2.5 rounded-xl font-semibold transition-all flex items-center gap-2 bg-gray-100 text-gray-600 hover:bg-gray-200";
+            } else {
+                btnAno.className = "px-5 py-2.5 rounded-xl font-semibold transition-all flex items-center gap-2 bg-blue-600 text-white shadow-md";
+                btnCurso.className = "px-5 py-2.5 rounded-xl font-semibold transition-all flex items-center gap-2 bg-gray-100 text-gray-600 hover:bg-gray-200";
+            }
+
+            renderContent();
+        }
+
+        // Atualizar papel na próxima sessão
+        function handleRoleChange(memberId, newRole) {
+            members = members.map(m => m.id === memberId ? { ...m, role: newRole } : m);
+            updateStats();
+            renderContent();
+        }
+
+        // Atualizar os números nas estatísticas
+        function updateStats() {
+            const stats = {
+                total: members.length,
+                assistindo: members.filter(m => m.role === 'Assistir').length,
+                debatendo: members.filter(m => m.role === 'Debater').length,
+                organizando: members.filter(m => m.role === 'Organizar').length,
+                pendente: members.filter(m => !m.role).length,
+            };
+
+            document.getElementById('stat-total').innerText = stats.total;
+            document.getElementById('stat-assistindo').innerText = stats.assistindo;
+            document.getElementById('stat-debatendo').innerText = stats.debatendo;
+            document.getElementById('stat-organizando').innerText = stats.organizando;
+            document.getElementById('stat-pendente').innerText = stats.pendente;
+        }
+
+        // Gerar HTML de cada Cartão
+        function getMemberCardHTML(member) {
+            const isAssistir = member.role === 'Assistir';
+            const isDebater = member.role === 'Debater';
+            const isOrganizar = member.role === 'Organizar';
+
+            const btnAssistirClass = isAssistir 
+                ? 'bg-blue-100 text-blue-700 border-2 border-blue-500' 
+                : 'bg-gray-50 text-gray-600 hover:bg-gray-100 border-2 border-transparent';
+            
+            const btnDebaterClass = isDebater 
+                ? 'bg-red-100 text-red-700 border-2 border-red-500' 
+                : 'bg-gray-50 text-gray-600 hover:bg-gray-100 border-2 border-transparent';
+            
+            const btnOrganizarClass = isOrganizar 
+                ? 'bg-amber-100 text-amber-700 border-2 border-amber-500' 
+                : 'bg-gray-50 text-gray-600 hover:bg-gray-100 border-2 border-transparent';
+
+            return `
+                <div class="bg-white rounded-xl shadow-sm border border-gray-100 p-5 hover:shadow-md transition-shadow flex flex-col h-full">
+                    <div class="flex justify-between items-start mb-3">
+                        <div>
+                            <h3 class="font-bold text-gray-800 text-lg leading-tight">${member.name}</h3>
+                            <p class="text-xs text-gray-500 mt-1 flex items-center gap-1">
+                                <i data-lucide="book-open" class="w-3 h-3"></i> ${member.course} • 
+                                <i data-lucide="calendar" class="w-3 h-3"></i> ${member.year}
+                            </p>
+                        </div>
+                        <div class="flex items-center gap-1 bg-green-50 text-green-700 px-2 py-1 rounded-md text-xs font-semibold" title="Nível de Conforto (1 a 5)">
+                            <i data-lucide="bar-chart-3" class="w-3 h-3"></i> Nível ${member.level}
+                        </div>
+                    </div>
+                    
+                    <div class="mb-4 space-y-2 flex-grow">
+                        <div class="text-sm text-gray-600 bg-gray-50 p-2 rounded-md">
+                            <span class="font-semibold text-gray-700 block text-xs uppercase mb-1">Tema Preferido</span>
+                            <span class="flex items-center gap-1">
+                                <i data-lucide="message-circle" class="w-[14px] h-[14px] text-blue-500"></i> 
+                                ${member.topic}
+                            </span>
+                        </div>
+                    </div>
+
+                    <div class="mt-auto border-t pt-3">
+                        <span class="text-xs font-semibold text-gray-500 uppercase tracking-wider mb-2 block">Papel na Próxima Sessão</span>
+                        <div class="grid grid-cols-3 gap-2">
+                            <button onclick="handleRoleChange(${member.id}, 'Assistir')" class="flex flex-col items-center justify-center p-2 rounded-lg text-xs font-medium transition-colors ${btnAssistirClass}">
+                                <i data-lucide="eye" class="w-4 h-4 mb-1"></i> Assistir
+                            </button>
+                            <button onclick="handleRoleChange(${member.id}, 'Debater')" class="flex flex-col items-center justify-center p-2 rounded-lg text-xs font-medium transition-colors ${btnDebaterClass}">
+                                <i data-lucide="mic" class="w-4 h-4 mb-1"></i> Debater
+                            </button>
+                            <button onclick="handleRoleChange(${member.id}, 'Organizar')" class="flex flex-col items-center justify-center p-2 rounded-lg text-xs font-medium transition-colors ${btnOrganizarClass}">
+                                <i data-lucide="settings" class="w-4 h-4 mb-1"></i> Organizar
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+
+        // Renderizar estrutura agrupada por Curso
+        function getSectionCursoHTML() {
+            let html = '<div class="space-y-12">';
+            
+            COURSES.forEach(course => {
+                const courseMembers = members.filter(m => m.course === course);
+                if (courseMembers.length === 0) return;
+
+                html += `
+                    <div class="bg-white/50 rounded-2xl p-6 border border-gray-200">
+                        <div class="flex items-center gap-3 mb-6 border-b pb-4">
+                            <div class="p-3 bg-green-600 text-white rounded-lg">
+                                <i data-lucide="book-open" class="w-6 h-6"></i>
+                            </div>
+                            <h2 class="text-2xl font-bold text-gray-800">Curso: ${course}</h2>
+                            <span class="ml-auto bg-green-100 text-green-800 py-1 px-3 rounded-full text-sm font-bold">
+                                ${courseMembers.length} membros
+                            </span>
+                        </div>
+                        <div class="space-y-8">
+                `;
+
+                YEARS.forEach(year => {
+                    const yearMembers = courseMembers.filter(m => m.year === year);
+                    if (yearMembers.length === 0) return;
+
+                    html += `
+                        <div class="pl-4 border-l-4 border-green-200">
+                            <h3 class="text-xl font-bold text-gray-700 mb-4 flex items-center gap-2">
+                                <i data-lucide="calendar" class="w-[18px] h-[18px] text-green-600"></i> ${year}
+                            </h3>
+                            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
+                                ${yearMembers.map(member => getMemberCardHTML(member)).join('')}
+                            </div>
+                        </div>
+                    `;
+                });
+
+                html += `</div></div>`;
+            });
+
+            html += '</div>';
+            return html;
+        }
+
+        // Renderizar estrutura agrupada por Ano
+        function getSectionAnoHTML() {
+            let html = '<div class="space-y-12">';
+            
+            YEARS.forEach(year => {
+                const yearMembers = members.filter(m => m.year === year);
+                if (yearMembers.length === 0) return;
+
+                html += `
+                    <div class="bg-white/50 rounded-2xl p-6 border border-gray-200">
+                        <div class="flex items-center gap-3 mb-6 border-b pb-4">
+                            <div class="p-3 bg-blue-600 text-white rounded-lg">
+                                <i data-lucide="calendar" class="w-6 h-6"></i>
+                            </div>
+                            <h2 class="text-2xl font-bold text-gray-800">${year}</h2>
+                            <span class="ml-auto bg-blue-100 text-blue-800 py-1 px-3 rounded-full text-sm font-bold">
+                                ${yearMembers.length} membros
+                            </span>
+                        </div>
+                        <div class="space-y-8">
+                `;
+
+                COURSES.forEach(course => {
+                    const courseMembers = yearMembers.filter(m => m.course === course);
+                    if (courseMembers.length === 0) return;
+
+                    html += `
+                        <div class="pl-4 border-l-4 border-blue-200">
+                            <h3 class="text-xl font-bold text-gray-700 mb-4 flex items-center gap-2">
+                                <i data-lucide="book-open" class="w-[18px] h-[18px] text-blue-600"></i> Curso: ${course}
+                            </h3>
+                            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
+                                ${courseMembers.map(member => getMemberCardHTML(member)).join('')}
+                            </div>
+                        </div>
+                    `;
+                });
+
+                html += `</div></div>`;
+            });
+
+            html += '</div>';
+            return html;
+        }
+
+        // Função Principal de Renderização
+        function renderContent() {
+            const mainElement = document.getElementById('main-content');
+            
+            if (activeTab === 'curso') {
+                mainElement.innerHTML = getSectionCursoHTML();
+            } else {
+                mainElement.innerHTML = getSectionAnoHTML();
+            }
+
+            // Recriar ícones Lucide sempre que injetamos novo HTML
+            lucide.createIcons();
+        }
+
+        // Inicializar a aplicação
+        updateStats();
+        renderContent();
+
+    </script>
+</body>
+</html>
